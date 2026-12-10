@@ -5,14 +5,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Web Bluetooth only works in a secure context, so the built site has to be served
-# over HTTPS. GitHub Pages issues and renews the certificate for the custom domain.
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Never let two deploys race; a half-published service worker is worse than a delay.
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -23,14 +20,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/configure-pages@v5
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
       - run: npm ci
-
-      # The frame builders are the whole product; a red test must not reach the domain.
       - run: npm test
       - run: npm run check
       - run: npm run build
